@@ -25,6 +25,7 @@ import net.frozenblock.freezeframe.component.Photograph;
 import net.frozenblock.freezeframe.registry.FFDataComponents;
 import net.frozenblock.freezeframe.registry.FFItems;
 import net.mehvahdjukaar.candlelight.api.ClientOnly;
+import net.minecraft.client.model.effects.SpearAnimations;
 import net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
@@ -34,6 +35,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -47,7 +49,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class ItemInHandRendererMixin {
 
 	@Shadow
-	protected abstract void renderPlayerArm(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int lightCoords, float inverseArmHeight, float attackValue, HumanoidArm arm, PlayerRenderState playerState);
+	protected abstract void submitPlayerArm(
+		PoseStack poseStack,
+		SubmitNodeCollector submitNodeCollector,
+		int lightCoords,
+		float inverseArmHeight,
+		float attackValue,
+		InteractionHand hand,
+		HumanoidArm arm,
+		PlayerRenderState playerState
+	);
 
 	@Inject(
 		method = "submitArmWithItem",
@@ -78,7 +89,7 @@ public abstract class ItemInHandRendererMixin {
 		final Photograph photograph = itemStack.get(FFDataComponents.PHOTOGRAPH.get());
 		if (photograph == null) return;
 
-		this.freezeFrame$submitPhotographInHand(poseStack, submitNodeCollector, lightCoords, inverseArmHeight, attack, arm, photograph.id(), playerState);
+		this.freezeFrame$submitPhotographInHand(poseStack, submitNodeCollector, lightCoords, inverseArmHeight, attack, hand, arm, photograph.id(), playerState);
 
 		info.cancel();
 	}
@@ -90,6 +101,7 @@ public abstract class ItemInHandRendererMixin {
 		int lightCoords,
 		float inverseArmHeight,
 		float attackValue,
+		InteractionHand hand,
 		HumanoidArm arm,
 		Identifier photographId,
 		PlayerRenderState playerState
@@ -104,20 +116,31 @@ public abstract class ItemInHandRendererMixin {
 		if (!avatarRenderState.isInvisible) {
 			poseStack.pushPose();
 			poseStack.rotate(Axis.ZP.rotationDegrees(invert * 10F));
-			this.renderPlayerArm(poseStack, collector, lightCoords, inverseArmHeight, attackValue, arm, playerState);
+			this.submitPlayerArm(poseStack, collector, lightCoords, inverseArmHeight, attackValue, hand, arm, playerState);
 			poseStack.popPose();
 		}
 
 		poseStack.pushPose();
 		poseStack.translate(invert * 0.51F, -0.08F + inverseArmHeight * -1.2F, -0.75F);
-		final float sqrtAttackValue = Mth.sqrt(attackValue);
-		final float xSwing = Mth.sin(sqrtAttackValue * Mth.PI);
-		final float xSwingPosition = -0.5F * xSwing;
-		final float ySwingPosition = 0.4F * Mth.sin(sqrtAttackValue * (Mth.PI * 2F));
-		final float zSwingPosition = -0.3F * Mth.sin(attackValue * Mth.PI);
-		poseStack.translate(invert * xSwingPosition, ySwingPosition - 0.3F * xSwing, zSwingPosition);
-		poseStack.rotate(Axis.XP.rotationDegrees(xSwing * -45F));
-		poseStack.rotate(Axis.YP.rotationDegrees(invert * xSwing * -30F));
+
+		final LivingEntity.SwingDescription currentSwing = avatarRenderState.currentSwing;
+		if (currentSwing != null && currentSwing.hand() == hand) {
+			switch (currentSwing.animation().type()) {
+				case WHACK -> {
+					final float sqrtAttackValue = Mth.sqrt(attackValue);
+					final float xSwing = Mth.sin(sqrtAttackValue * Mth.PI);
+					final float xSwingPosition = -0.5F * xSwing;
+					final float ySwingPosition = 0.4F * Mth.sin(sqrtAttackValue * (Mth.PI * 2F));
+					final float zSwingPosition = -0.3F * Mth.sin(attackValue * Mth.PI);
+					poseStack.translate(invert * xSwingPosition, ySwingPosition - 0.3F * xSwing, zSwingPosition);
+					poseStack.rotate(Axis.XP.rotationDegrees(xSwing * -45F));
+					poseStack.rotate(Axis.YP.rotationDegrees(invert * xSwing * -30F));
+				}
+				case STAB -> SpearAnimations.firstPersonAttack(attackValue, poseStack, (int) invert, -0.3D, true);
+				case NONE -> {}
+			}
+		}
+
 		this.freezeFrame$renderPhotograph(poseStack, collector, lightCoords, photographId);
 		poseStack.popPose();
 

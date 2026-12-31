@@ -78,7 +78,7 @@ public abstract class BookViewScreenMixin extends Screen {
 	}
 
 	@Inject(method = "extractRenderState", at = @At("TAIL"))
-	private void freezeFrame$renderBookPhotograph(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks, CallbackInfo info) {
+	private void freezeFrame$renderBookPhotograph(GuiGraphicsExtractor graphics, CallbackInfo info) {
 		final Optional<Photograph> optionalPhotograph = this.bookAccess.freezeFrame$tryGetPhotographOnPage(this.currentPage);
 		if (optionalPhotograph.isEmpty()) return;
 
@@ -89,6 +89,8 @@ public abstract class BookViewScreenMixin extends Screen {
 		final int y = 2 + FREEZE_FRAME$PHOTO_Y_OFFSET;
 		PhotographRenderer.blitForBook(x, y, graphics, photoId);
 
+		final int mouseX = graphics.mouseX();
+		final int mouseY = graphics.mouseY();
 		if (mouseX >= x && mouseX < x + FREEZE_FRAME$PHOTO_SIZE && mouseY >= y && mouseY < y + FREEZE_FRAME$PHOTO_SIZE) {
 			final Window window = this.minecraft.getWindow();
 			PhotographHoverTooltipRenderer.extractRenderState(

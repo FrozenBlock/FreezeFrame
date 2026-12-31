@@ -19,7 +19,7 @@ package net.frozenblock.freezeframe;
 
 import net.frozenblock.freezeframe.networking.FFClientNetworking;
 import net.frozenblock.freezeframe.networking.FFNetworking;
-import net.frozenblock.lib.networking.api.platform.NetworkingHelperImpl;
+import net.frozenblock.lib.network.api.platform.NetworkingHelperImpl;
 import net.frozenblock.lib.platform.ModLoader;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
@@ -39,12 +39,13 @@ public final class FreezeFrameNeoForge {
 			if (ModLoader.isClient()) FFClientNetworking.setup();
 
 			final PayloadRegistrar registrar = event.registrar(FFConstants.MOD_ID);
-			NetworkingHelperImpl.flush(registrar);
+			// Players can join servers without Freeze Frame, but not the other way around.
+			NetworkingHelperImpl.flush(ModLoader.isClient() ? registrar.optional() : registrar);
 		});
 
 		// AFTER register event
 		modBus.addListener(FMLCommonSetupEvent.class, event -> {
-			FreezeFrame.setup();
+			event.enqueueWork(FreezeFrame::setup);
 		});
 	}
 }

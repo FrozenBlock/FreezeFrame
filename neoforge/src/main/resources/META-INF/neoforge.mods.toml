@@ -23,21 +23,21 @@ config="freezeframe.neoforge.mixins.json"
 [[ dependencies.freezeframe ]]
     modId="neoforge"
     type="required"
-    versionRange="[${minecraft_version},)"
+    versionRange="${minecraft_version_range}"
     ordering="NONE"
     side="BOTH"
 
 [[ dependencies.freezeframe ]]
     modId="minecraft"
     type="required"
-    versionRange="[${minecraft_version},)"
+    versionRange="${minecraft_version_range}"
     ordering="NONE"
     side="BOTH"
 
 [[ dependencies.freezeframe ]]
     modId="frozenlib"
     type="required"
-    versionRange="[${frozenlib_version},)"
+    versionRange="${frozenlib_version_range}"
     ordering="NONE"
     side="BOTH"
 

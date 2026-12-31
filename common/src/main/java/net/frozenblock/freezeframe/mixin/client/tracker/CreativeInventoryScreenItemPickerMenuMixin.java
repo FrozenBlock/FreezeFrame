@@ -24,7 +24,7 @@ import net.frozenblock.freezeframe.config.FFConfig;
 import net.frozenblock.freezeframe.networking.packet.ChangeItemStackSizePacket;
 import net.frozenblock.freezeframe.networking.packet.SetCreativeModeCarriedItemPacket;
 import net.frozenblock.freezeframe.registry.FFAttachmentTypes;
-import net.frozenblock.lib.networking.api.ClientNetworkingHelper;
+import net.frozenblock.lib.network.api.ClientNetworkingHelper;
 import net.mehvahdjukaar.candlelight.api.ClientOnly;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;

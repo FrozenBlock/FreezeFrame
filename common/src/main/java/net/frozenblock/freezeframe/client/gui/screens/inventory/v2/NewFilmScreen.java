@@ -24,27 +24,19 @@ import net.frozenblock.freezeframe.component.FilmContents;
 import net.frozenblock.freezeframe.component.Photograph;
 import net.frozenblock.freezeframe.registry.FFDataComponents;
 import net.mehvahdjukaar.candlelight.api.ClientOnly;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.gui.components.inventory.IconRadioButton;
 import net.minecraft.client.gui.layouts.FrameLayout;
 import net.minecraft.client.gui.layouts.GridLayout;
 import net.minecraft.client.gui.layouts.Layout;
 import net.minecraft.client.gui.narration.GroupNarration;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.Sheets;
-import net.minecraft.client.resources.model.sprite.SpriteId;
-import net.minecraft.core.Holder;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.entity.BannerPattern;
 import org.jspecify.annotations.Nullable;
 import java.util.Optional;
 import java.util.function.Supplier;
@@ -83,8 +75,10 @@ public class NewFilmScreen extends Screen {
 	private double photographScrollAmount;
 	private int selectedPhotographIndex;
 
-
 	private EditBox nameEditBox;
+	// TODO: create the buttons
+	private Button saveButton;
+	private Button deleteButton;
 
 	public NewFilmScreen(Player owner, InteractionHand hand) {
 		super(Component.translatable("screen.freezeframe.film.title"));
@@ -115,6 +109,15 @@ public class NewFilmScreen extends Screen {
 		this.addRenderableWidget(this.nameEditBox);
 
 		this.photographArea = this.createScrollableLayout(new FrameLayout());
+	}
+
+	private void onNameChanged(String name) {
+		// TODO: rename the selected photograph
+	}
+
+	private boolean isPhotographModified(int index) {
+		// TODO: compare with the names on the film
+		return false;
 	}
 
 	private void initPhotographs() {
@@ -148,12 +151,14 @@ public class NewFilmScreen extends Screen {
 				Supplier::get,
 				photograph.id(),
 				() -> new Tooltip(
-					CommonComponents.joinLines(PhotographDetailsUtil.buildTooltipLines(photograph)),
+					null,
+					PhotographDetailsUtil.buildTooltipLines(photograph),
 					// TODO: narration
 					null,
 					Optional.empty(),
 					null,
 					false,
+					true,
 					true
 				),
 				() -> this.selectedPhotographIndex == currentIndex,

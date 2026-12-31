@@ -40,7 +40,7 @@ import org.jspecify.annotations.Nullable;
 
 @ClientOnly
 public final class ScopePostEffectController {
-	private static final Identifier VERTEX_SHADER = FFConstants.vanillaId("core/screenquad");
+	private static final Identifier VERTEX_SHADER = FFConstants.vanillaId("core/screentriangle");
 	private static final Identifier BLIT_SHADER = FFConstants.id("post/copy");
 	private static final Identifier SWAP_TARGET = FFConstants.id("film/scope_swap");
 	private static final Identifier TEMP_TARGET = FFConstants.id("film/scope_temp");

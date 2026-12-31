@@ -30,7 +30,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Slice;
@@ -38,10 +37,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(ItemFrame.class)
-public abstract class ItemFrameMixin {
-
-	@Shadow
-	public abstract ItemStack getItem();
+public class ItemFrameMixin {
 
 	@Inject(
 		method = "interact",
@@ -81,15 +77,6 @@ public abstract class ItemFrameMixin {
 		if (FFConfig.PHOTOGRAPH_TRACKER.get()) {
 			PhotographTracker.incrementOnItemStackDeletion(level, itemStack.copy());
 			if (FFConstants.UNSTABLE_LOGGING) FFConstants.log("incrementOnDropItemWithoutSpawning - ItemFrame", true);
-		}
-	}
-
-	@Inject(method = "kill", at = @At("HEAD"))
-	public void freezeFrame$incrementOnKill(CallbackInfo info) {
-		final ItemStack itemStack = this.getItem();
-		if (ItemFrame.class.cast(this).level() instanceof ServerLevel serverLevel && !itemStack.isEmpty() && FFConfig.PHOTOGRAPH_TRACKER.get()) {
-			PhotographTracker.incrementOnItemStackDeletion(serverLevel, itemStack.copy());
-			if (FFConstants.UNSTABLE_LOGGING) FFConstants.log("incrementOnKill - ItemFrame", true);
 		}
 	}
 }

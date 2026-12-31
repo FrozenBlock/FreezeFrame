@@ -22,7 +22,8 @@
     "tracker.ArmorStandMixin",
     "tracker.InventoryMixin",
     "tracker.ItemEntityMixin",
-    "tracker.ItemFrameMixin"
+    "tracker.ItemFrameMixin",
+    "tracker.KillCommandMixin"
   ],
   "client": [
     "client.book.BookEditScreenMixin",
@@ -30,16 +31,14 @@
     "client.book.BookViewScreenMixin",
     "client.book.GuiMixin",
     "client.camera.AbstractClientPlayerMixin",
-    "client.camera.AbstractContainerScreenMixin",
     "client.camera.ArmPoseMixin",
     "client.camera.AvatarRendererMixin",
     "client.camera.HumanoidModelMixin",
     "client.camera.FirstPersonHandsAndItemsMixin",
     "client.camera.MinecraftMixin",
     "client.camera.PlayerItemInHandLayerMixin",
-    "client.film.AbstractContainerScreenMixin",
-    "client.item_properties.ConditionalItemModelPropertiesMixin",
-    "client.item_properties.RangeSelectItemModelPropertiesMixin",
+    "client.camera.SlotWidgetMixin",
+    "client.film.SlotWidgetMixin",
     "client.photograph.ItemFrameRendererMixin",
     "client.photograph.ItemInHandLayerMixin",
     "client.photograph.ItemInHandRendererMixin",

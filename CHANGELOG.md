@@ -20,3 +20,17 @@ Put the changelog BELOW the dashes. ANYTHING ABOVE IS IGNORED.
   - Giving an Allay a Photograph in Creative Mode.
   - Using pick-block to obtain a new Photograph Item Stack in Creative Mode.
 - Very slightly improved the performance cost of rendering photographs.
+
+### 26.4+
+- Fixed Rain and Snow falling through Developing Tables.
+- Fixed the game crashing when using an Item whose `freezeframe:scope_zoom_config` component doesn't allow for any zooming.
+- Fixed Photographs being deleted when renaming them on Film.
+- Fixed Photographs being deleted when an Explosion or a Piston breaks the Item Frame holding them.
+- Fixed players being kicked from servers when using Pick Block on an Item inside of a container in Creative Mode.
+- Fixed the delete button, the scroller, and the Photographs of the Film screen not responding to clicks.
+- Fixed the scroller of Developing Tables not following the mouse.
+- Fixed the config option hiding the crosshair while scoping having no effect on NeoForge.
+- Fixed video memory not being freed after taking a Photograph.
+- Fixed worlds being left without an icon when taking a Photograph before the game saved one.
+- Fixed Photographs being deleted after removing them from Film while the `Photograph Tracking` config option is disabled.
+- Fixed players being unable to join servers without Freeze Frame on NeoForge.

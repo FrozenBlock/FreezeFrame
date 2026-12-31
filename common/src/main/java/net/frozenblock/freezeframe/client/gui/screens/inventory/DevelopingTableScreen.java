@@ -17,7 +17,6 @@
 
 package net.frozenblock.freezeframe.client.gui.screens.inventory;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import java.util.ArrayList;
 import java.util.List;
@@ -34,15 +33,15 @@ import net.frozenblock.freezeframe.networking.packet.DevelopingTableSyncSelectPh
 import net.frozenblock.freezeframe.registry.FFDataComponents;
 import net.frozenblock.freezeframe.registry.FFItems;
 import net.frozenblock.freezeframe.registry.FFSounds;
-import net.frozenblock.lib.networking.api.ClientNetworkingHelper;
+import net.frozenblock.lib.network.api.ClientNetworkingHelper;
 import net.mehvahdjukaar.candlelight.api.ClientOnly;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.ScrollWheelHandler;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CyclingSlotBackground;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -146,12 +145,14 @@ public class DevelopingTableScreen extends AbstractContainerScreen<DevelopingTab
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-		super.extractBackground(graphics, mouseX, mouseY, partialTicks);
+	public void extractBackground(GuiGraphicsExtractor graphics) {
+		super.extractBackground(graphics);
+		final int mouseX = graphics.mouseX();
+		final int mouseY = graphics.mouseY();
 		final Identifier bgTexture = this.displayFilm ? TEXTURE_FILM : this.displayBook ? TEXTURE_BOOK : TEXTURE;
-		graphics.blit(RenderPipelines.GUI_TEXTURED, bgTexture, this.leftPos, this.topPos, 0F, 0F, this.imageWidth, this.imageHeight, BACKGROUND_TEXTURE_WIDTH, BACKGROUND_TEXTURE_HEIGHT);
-		this.sourceSlotBackground.extractRenderState(this.menu, graphics, partialTicks, this.leftPos, this.topPos);
-		this.paperSlotBackground.extractRenderState(this.menu, graphics, partialTicks, this.leftPos, this.topPos);
+		graphics.blit(GuiPipeline.TEXTURED, bgTexture, this.leftPos, this.topPos, 0F, 0F, this.imageWidth, this.imageHeight, BACKGROUND_TEXTURE_WIDTH, BACKGROUND_TEXTURE_HEIGHT);
+		this.sourceSlotBackground.extractRenderState(this.menu, graphics, this.leftPos, this.topPos);
+		this.paperSlotBackground.extractRenderState(this.menu, graphics, this.leftPos, this.topPos);
 
 		if (this.isHovering(SCROLLER_TRACK_X, SCROLLER_TRACK_Y, SCROLLER_TRACK_WIDTH, SCROLLER_HEIGHT, mouseX, mouseY) && this.hasMultipleSourcePhotographs()) {
 			graphics.requestCursor(this.draggingScroller ? CursorTypes.RESIZE_EW : CursorTypes.POINTING_HAND);
@@ -161,8 +162,10 @@ public class DevelopingTableScreen extends AbstractContainerScreen<DevelopingTab
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-		super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
+		final int mouseX = graphics.mouseX();
+		final int mouseY = graphics.mouseY();
 		final int hoveredOffset = this.getHoveredFilmPhotographOffset(mouseX, mouseY);
 		Photograph hoveredPhotograph = hoveredOffset == Integer.MIN_VALUE ? null : this.getSourcePhotograph(this.photographIndex + hoveredOffset);
 		final boolean hoveringResultSlot = this.menu.getSlot(DevelopingTableMenu.RESULT_SLOT).hasItem()
@@ -188,7 +191,7 @@ public class DevelopingTableScreen extends AbstractContainerScreen<DevelopingTab
 				}
 
 				graphics.blitSprite(
-					RenderPipelines.GUI_TEXTURED,
+					GuiPipeline.TEXTURED,
 					this.displayBook ? BOOK_SCROLLER : SCROLLER,
 					this.leftPos + this.getScrollerX(),
 					this.topPos + SCROLLER_TRACK_Y,
@@ -197,7 +200,7 @@ public class DevelopingTableScreen extends AbstractContainerScreen<DevelopingTab
 				);
 			} else {
 				graphics.blitSprite(
-					RenderPipelines.GUI_TEXTURED,
+					GuiPipeline.TEXTURED,
 					this.displayBook ? BOOK_SCROLLER_DISABLED : SCROLLER_DISABLED,
 					this.leftPos + SCROLLER_TRACK_X,
 					this.topPos + SCROLLER_TRACK_Y,
@@ -209,7 +212,7 @@ public class DevelopingTableScreen extends AbstractContainerScreen<DevelopingTab
 
 		if (this.displayBook && this.shouldShowBookErrorArrow()) {
 			graphics.blitSprite(
-				RenderPipelines.GUI_TEXTURED,
+				GuiPipeline.TEXTURED,
 				BOOK_ERROR_ARROW,
 				this.leftPos + BOOK_ERROR_ARROW_X,
 				this.topPos + BOOK_ERROR_ARROW_Y,
@@ -231,7 +234,7 @@ public class DevelopingTableScreen extends AbstractContainerScreen<DevelopingTab
 			);
 			if (hoveredOffset == 0) {
 				graphics.blitSprite(
-					RenderPipelines.GUI_TEXTURED,
+					GuiPipeline.TEXTURED,
 					FILM_PHOTOGRAPH_HIGHLIGHT,
 					this.leftPos + COPY_PHOTOGRAPH_X,
 					this.topPos + COPY_PHOTOGRAPH_Y,
@@ -260,7 +263,7 @@ public class DevelopingTableScreen extends AbstractContainerScreen<DevelopingTab
 		);
 		if (selected) {
 			graphics.blitSprite(
-				RenderPipelines.GUI_TEXTURED,
+				GuiPipeline.TEXTURED,
 				FILM_PHOTOGRAPH_HIGHLIGHT,
 				this.leftPos + x,
 				this.topPos + FILM_PHOTOGRAPH_Y,
@@ -271,7 +274,7 @@ public class DevelopingTableScreen extends AbstractContainerScreen<DevelopingTab
 		}
 		if (this.displayBook) {
 			graphics.blitSprite(
-				RenderPipelines.GUI_TEXTURED,
+				GuiPipeline.TEXTURED,
 				BOOK_PHOTOGRAPH_BORDER,
 				this.leftPos + x - 1,
 				this.topPos + FILM_PHOTOGRAPH_Y - 1,
@@ -319,7 +322,7 @@ public class DevelopingTableScreen extends AbstractContainerScreen<DevelopingTab
 
 	@Override
 	public boolean mouseReleased(MouseButtonEvent event) {
-		if (this.draggingScroller && event.button() == InputConstants.RELEASE) {
+		if (this.draggingScroller && event.isLeftMouse()) {
 			this.draggingScroller = false;
 			return true;
 		}
@@ -329,7 +332,7 @@ public class DevelopingTableScreen extends AbstractContainerScreen<DevelopingTab
 
 	@Override
 	public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
-		if (this.draggingScroller && event.button() == 0 && this.hasMultipleSourcePhotographs()) {
+		if (this.draggingScroller && event.isLeftMouse() && this.hasMultipleSourcePhotographs()) {
 			this.updatePhotographIndexFromScroller((int) event.x());
 			return true;
 		}
@@ -346,8 +349,8 @@ public class DevelopingTableScreen extends AbstractContainerScreen<DevelopingTab
 			this.setupDataAndResultSlot(this.photographIndex);
 		}
 		this.photographIndex = updatedIndex;
-		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1F));
-		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(FFSounds.FILM_ROLL.get(), (float) (0.8F + (Math.random() * 0.4F))));
+		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
+		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(FFSounds.FILM_ROLL.asHolder(), (float) (0.8F + (Math.random() * 0.4F)), 0.25F));
 		this.updateScrollerXFromPhotographIndex();
 	}
 
@@ -364,7 +367,7 @@ public class DevelopingTableScreen extends AbstractContainerScreen<DevelopingTab
 			if (currentIndex != updatedIndex) {
 				this.photographIndex = updatedIndex;
 				this.setupDataAndResultSlot(this.photographIndex);
-				Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(FFSounds.FILM_ROLL.get(), (float) (0.8F + (Math.random() * 0.4F))));
+				Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(FFSounds.FILM_ROLL.asHolder(), (float) (0.8F + (Math.random() * 0.4F)), 0.25F));
 				this.updateScrollerXFromPhotographIndex();
 			}
 		}
@@ -414,7 +417,7 @@ public class DevelopingTableScreen extends AbstractContainerScreen<DevelopingTab
 		if (updatedIndex != this.photographIndex) {
 			this.photographIndex = updatedIndex;
 			this.setupDataAndResultSlot(this.photographIndex);
-			Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(FFSounds.FILM_ROLL.get(), (float) (0.8F + (Math.random() * 0.4F))));
+			Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(FFSounds.FILM_ROLL.asHolder(), (float) (0.8F + (Math.random() * 0.4F)), 0.25F));
 		}
 	}
 
@@ -431,7 +434,7 @@ public class DevelopingTableScreen extends AbstractContainerScreen<DevelopingTab
 
 	private void extractFilmPhotographBlocker(GuiGraphicsExtractor graphics, int slotX) {
 		graphics.blitSprite(
-			RenderPipelines.GUI_TEXTURED,
+			GuiPipeline.TEXTURED,
 			FILM_PHOTOGRAPH_BLOCKER,
 			this.leftPos + slotX + FILM_PHOTOGRAPH_BLOCKER_OFFSET,
 			this.topPos + FILM_PHOTOGRAPH_Y + FILM_PHOTOGRAPH_BLOCKER_OFFSET,

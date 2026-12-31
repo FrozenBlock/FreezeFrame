@@ -15,35 +15,34 @@
  * along with this program; if not, see <https://github.com/FrozenBlock/Licenses>.
  */
 
-package net.frozenblock.freezeframe.mixin.client.item_properties;
+package net.frozenblock.freezeframe.client;
 
 import com.mojang.serialization.MapCodec;
 import net.frozenblock.freezeframe.FFConstants;
 import net.frozenblock.freezeframe.client.renderer.item.properties.numeric.CameraFullness;
 import net.frozenblock.freezeframe.client.renderer.item.properties.numeric.FilmFullness;
+import net.frozenblock.lib.platform.api.registry.DeferredRegister;
+import net.frozenblock.lib.platform.client.ClientRegistryHelper;
 import net.mehvahdjukaar.candlelight.api.ClientOnly;
-import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperties;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperty;
-import net.minecraft.resources.Identifier;
-import net.minecraft.util.ExtraCodecs;
-import org.spongepowered.asm.mixin.Final;
-import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @ClientOnly
-@Mixin(RangeSelectItemModelProperties.class)
-public class RangeSelectItemModelPropertiesMixin {
+public final class FFRangeSelectItemModelPropertyTypes {
 
-	@Shadow
-	@Final
-	public static ExtraCodecs.LateBoundIdMapper<Identifier, MapCodec<? extends RangeSelectItemModelProperty>> ID_MAPPER;
+	static {
+		final DeferredRegister<MapCodec<? extends RangeSelectItemModelProperty>> register = ClientRegistryHelper.createDeferredRegister(
+			ClientRegistries.RANGE_SELECT_ITEM_MODEL_PROPERTY_TYPE,
+			FFConstants.MOD_ID
+		);
 
-	@Inject(method = "bootstrap", at = @At("TAIL"))
-	private static void freezeFrame$bootstrap(CallbackInfo info) {
-		ID_MAPPER.put(FFConstants.id("camera_fullness"), CameraFullness.MAP_CODEC);
-		ID_MAPPER.put(FFConstants.id("film_fullness"), FilmFullness.MAP_CODEC);
+		register.register("camera_fullness", () -> CameraFullness.MAP_CODEC);
+		register.register("film_fullness", () -> FilmFullness.MAP_CODEC);
+
+		register.register();
 	}
+
+	public static void init() {}
+
+	private FFRangeSelectItemModelPropertyTypes() {}
 }

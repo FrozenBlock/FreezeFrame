@@ -28,7 +28,7 @@ public class DevelopingTableSourceSlot extends Slot {
 	private static final int MAX_SOURCE_STACK_SIZE = 1;
 
 	public DevelopingTableSourceSlot(Container container, int slot, int x, int y) {
-		super(container, slot, x, y);
+		super(container, slot, x, y, Section.INPUT);
 	}
 
 	@Override

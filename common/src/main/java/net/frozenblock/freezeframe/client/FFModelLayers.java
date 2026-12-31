@@ -20,10 +20,6 @@ package net.frozenblock.freezeframe.client;
 import net.frozenblock.freezeframe.FFConstants;
 import net.frozenblock.freezeframe.client.model.object.camera.DiscCameraModel;
 import net.frozenblock.freezeframe.client.model.object.camera.TripodCameraModel;
-import net.frozenblock.freezeframe.client.renderer.entity.DiscCameraRenderer;
-import net.frozenblock.freezeframe.client.renderer.entity.TripodCameraRenderer;
-import net.frozenblock.freezeframe.registry.FFEntityTypes;
-import net.frozenblock.lib.renderer.entity.EntityRendererRegistry;
 import net.frozenblock.lib.renderer.model.ModelLayerRegistry;
 import net.mehvahdjukaar.candlelight.api.ClientOnly;
 import net.minecraft.client.model.geom.ModelLayerLocation;
@@ -35,10 +31,7 @@ public final class FFModelLayers {
 
 	public static void init() {
 		ModelLayerRegistry.register(CAMERA, TripodCameraModel::createBodyLayer);
-		EntityRendererRegistry.register(FFEntityTypes.CAMERA, TripodCameraRenderer::new);
-
 		ModelLayerRegistry.register(DISC_CAMERA, DiscCameraModel::createBodyLayer);
-		EntityRendererRegistry.register(FFEntityTypes.DISC_CAMERA, DiscCameraRenderer::new);
 	}
 
 	private FFModelLayers() {}

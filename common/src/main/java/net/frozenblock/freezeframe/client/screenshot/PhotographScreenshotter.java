@@ -20,6 +20,7 @@ package net.frozenblock.freezeframe.client.screenshot;
 import com.mojang.blaze3d.platform.NativeImage;
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -27,8 +28,9 @@ import net.frozenblock.freezeframe.FFConstants;
 import net.frozenblock.freezeframe.component.filter.FilmFilter;
 import net.frozenblock.freezeframe.config.FFConfig;
 import net.frozenblock.lib.file.transfer.FileTransferPacket;
-import net.frozenblock.lib.networking.api.NetworkingHelper;
+import net.frozenblock.lib.network.api.NetworkingHelper;
 import net.mehvahdjukaar.candlelight.api.ClientOnly;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.core.particles.ParticleTypes;
@@ -39,7 +41,6 @@ import net.minecraft.util.StringUtil;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
 import org.jetbrains.annotations.Nullable;
-import net.minecraft.ChatFormatting;
 
 @ClientOnly
 public final class PhotographScreenshotter {
@@ -77,7 +78,6 @@ public final class PhotographScreenshotter {
 		Optional<Path> iconPath = Optional.empty();
 		if (FFConfig.USE_LATEST_PHOTO_AS_WORLD_ICON.get() && NetworkingHelper.connectedToIntegratedServer()) {
 			iconPath = minecraft.getSingleplayerServer().getWorldScreenshotFile();
-			iconPath.ifPresent(path -> path.toFile().mkdirs());
 		}
 
 		final File photographFile = resolvePhotographFile(minecraft.gameDirectory, fileName);
@@ -128,6 +128,8 @@ public final class PhotographScreenshotter {
 
 		try (NativeImage scaled = new NativeImage(width, height, false)) {
 			image.resizeSubRectTo(newX, newY, sourceWidth, sourceHeight, scaled);
+			// Older versions could leave an empty folder in place of the icon.
+			Files.deleteIfExists(path);
 			scaled.writeToFile(path);
 		} catch (IOException e) {
 			FFConstants.LOGGER.warn("Couldn't save photograph as icon", e);

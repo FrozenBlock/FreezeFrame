@@ -46,5 +46,8 @@ public final class FFBlockTagsProvider extends FabricTagsProvider.BlockTagsProvi
 	protected void addTags(HolderLookup.Provider arg) {
 		this.builder(BlockTags.MINEABLE_WITH_AXE)
 			.add(FFBlockItemIds.DEVELOPING_TABLE);
+
+		this.builder(BlockTags.BLOCKS_MOTION_NO_LEAVES)
+			.add(FFBlockItemIds.DEVELOPING_TABLE);
 	}
 }

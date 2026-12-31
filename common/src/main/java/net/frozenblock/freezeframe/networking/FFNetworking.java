@@ -31,7 +31,7 @@ import net.frozenblock.freezeframe.networking.packet.SelectFilmPhotographPacket;
 import net.frozenblock.freezeframe.networking.packet.SetBookPagePhotographPacket;
 import net.frozenblock.freezeframe.networking.packet.SetCreativeModeCarriedItemPacket;
 import net.frozenblock.lib.file.transfer.FileTransferFilter;
-import net.frozenblock.lib.networking.api.NetworkingHelper;
+import net.frozenblock.lib.network.api.NetworkingHelper;
 import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 
 public final class FFNetworking {

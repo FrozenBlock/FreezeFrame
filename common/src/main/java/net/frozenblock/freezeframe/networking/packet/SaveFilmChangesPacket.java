@@ -17,6 +17,8 @@
 
 package net.frozenblock.freezeframe.networking.packet;
 
+import java.util.ArrayList;
+import java.util.List;
 import net.frozenblock.freezeframe.FFConstants;
 import net.frozenblock.freezeframe.component.FilmContents;
 import net.frozenblock.freezeframe.item.FilmItem;
@@ -99,10 +101,10 @@ public record SaveFilmChangesPacket(InteractionHand hand, FilmContents contents,
 		stack.set(FFDataComponents.FILM_CONTENTS.get(), packet.contents);
 		stack.set(FFDataComponents.FILM_MAX_PHOTOGRAPHS.get(), FilmItem.normalizeMaxPhotographs(reducedMaxPhotographs));
 		FilmItem.refreshStackingState(stack);
-		existingContents.photographs().stream()
-			.filter(photograph -> !packet.contents.photographs().contains(photograph))
-			.map(photograph -> photograph.id().getPath())
-			.toList()
-			.forEach(photographName -> PhotographTracker.incrementPhotographCountAndDeleteIfEmpty(player.level(), photographName, -1));
+
+		final List<String> removedPhotographNames = new ArrayList<>();
+		existingContents.photographs().forEach(photograph -> removedPhotographNames.add(photograph.id().getPath()));
+		packet.contents.photographs().forEach(photograph -> removedPhotographNames.remove(photograph.id().getPath()));
+		removedPhotographNames.forEach(photographName -> PhotographTracker.incrementPhotographCountAndDeleteIfEmpty(player.level(), photographName, -1));
 	}
 }

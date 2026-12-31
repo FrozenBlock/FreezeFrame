@@ -35,10 +35,6 @@ public record ChangeItemStackSizePacket(ItemStack stack, int delta) implements C
 		ChangeItemStackSizePacket::new
 	);
 
-	public static ChangeItemStackSizePacket itemStackCloned(ItemStack stack) {
-		return new ChangeItemStackSizePacket(stack, stack.getCount());
-	}
-
 	public static ChangeItemStackSizePacket itemStackDeleted(ItemStack stack) {
 		return new ChangeItemStackSizePacket(stack, -stack.getCount());
 	}
@@ -49,7 +45,7 @@ public record ChangeItemStackSizePacket(ItemStack stack, int delta) implements C
 	}
 
 	public static void handle(ChangeItemStackSizePacket packet, MinecraftServer server, ServerPlayer player) {
-		if (player == null) return;
+		if (player == null || !player.hasInfiniteMaterials()) return;
 		PhotographTracker.incrementOnItemStackSizeChange(player.level(), packet.stack, packet.delta);
 	}
 }

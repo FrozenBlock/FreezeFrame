@@ -17,7 +17,9 @@
 
 package net.frozenblock.freezeframe.entity;
 
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.level.Level;
 
 public class DiscCamera extends TripodCamera {
@@ -25,6 +27,11 @@ public class DiscCamera extends TripodCamera {
 	public DiscCamera(EntityType<? extends DiscCamera> type, Level level) {
 		super(type, level);
 		this.setTrackedHeight(this.getType().getHeight());
+	}
+
+	@Override
+	protected EntityDimensions getDefaultDimensions(Pose pose) {
+		return this.getType().getDimensions().scale(this.getAgeScale());
 	}
 
 	@Override

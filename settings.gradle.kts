@@ -49,7 +49,7 @@ rootProject.name = "Freeze Frame"
 
 object Constants {
     const val FABRIC: Boolean = true
-    const val NEOFORGE: Boolean = false
+    const val NEOFORGE: Boolean = true
 }
 
 include("ff-common")
@@ -70,7 +70,7 @@ localRepository("cloth-config", "me.shedaniel.cloth:cloth-config-fabric", enable
 localRepository("FrozenLib",
     "net.frozenblock:frozenlib",
     prefix = "flib",
-    suffixes = listOf("common", "fabric"),
+    suffixes = listOf("common", "fabric", "neoforge"),
     multi = true,
     enabled = true
 )

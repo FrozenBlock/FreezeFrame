@@ -20,12 +20,11 @@ package net.frozenblock.freezeframe.client.gui;
 import net.frozenblock.freezeframe.item.CameraItem;
 import net.frozenblock.freezeframe.networking.packet.SelectCameraFilmPacket;
 import net.frozenblock.freezeframe.tag.FFItemTags;
+import net.frozenblock.lib.network.api.ClientNetworkingHelper;
 import net.mehvahdjukaar.candlelight.api.ClientOnly;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.ScrollWheelHandler;
 import net.minecraft.client.gui.ItemSlotMouseAction;
-import net.minecraft.client.multiplayer.ClientPacketListener;
-import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -73,11 +72,10 @@ public class CameraMouseActions implements ItemSlotMouseAction {
 	}
 
 	private void toggleSelectedCameraItem(ItemStack cameraItem, int slotIndex, int selectedItem) {
-		final ClientPacketListener connection = this.minecraft.getConnection();
-		if (connection == null || selectedItem >= CameraItem.getNumberOfItemsToShow(cameraItem)) return;
+		if (this.minecraft.getConnection() == null || selectedItem >= CameraItem.getNumberOfItemsToShow(cameraItem)) return;
 
 		CameraItem.toggleSelectedItem(cameraItem, selectedItem);
-		connection.send(new ServerboundCustomPayloadPacket(new SelectCameraFilmPacket(slotIndex, selectedItem)));
+		ClientNetworkingHelper.sendToServer(new SelectCameraFilmPacket(slotIndex, selectedItem));
 	}
 
 	public void unselectedCameraItem(ItemStack cameraItem, int slotIndex) {

@@ -25,7 +25,7 @@ import net.minecraft.world.item.ItemStack;
 public class BookPagePhotographSlot extends Slot {
 
 	public BookPagePhotographSlot(Container container, int slot, int x, int y) {
-		super(container, slot, x, y);
+		super(container, slot, x, y, Section.CONTAINER);
 	}
 
 	@Override

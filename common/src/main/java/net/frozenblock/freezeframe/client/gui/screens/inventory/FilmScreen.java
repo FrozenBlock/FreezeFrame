@@ -34,16 +34,16 @@ import net.frozenblock.freezeframe.item.FilmItem;
 import net.frozenblock.freezeframe.networking.packet.SaveFilmChangesPacket;
 import net.frozenblock.freezeframe.registry.FFDataComponents;
 import net.frozenblock.freezeframe.registry.FFSounds;
-import net.frozenblock.lib.networking.api.ClientNetworkingHelper;
+import net.frozenblock.lib.network.api.ClientNetworkingHelper;
 import net.mehvahdjukaar.candlelight.api.ClientOnly;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.ScrollWheelHandler;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -180,8 +180,10 @@ public class FilmScreen extends Screen {
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-		graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, this.leftPos, this.topPos, 0F, 0F, BACKGROUND_WIDTH, BACKGROUND_HEIGHT, TEXTURE_WIDTH, TEXTURE_HEIGHT);
+	public void extractBackground(GuiGraphicsExtractor graphics) {
+		final int mouseX = graphics.mouseX();
+		final int mouseY = graphics.mouseY();
+		graphics.blit(GuiPipeline.TEXTURED, TEXTURE, this.leftPos, this.topPos, 0F, 0F, BACKGROUND_WIDTH, BACKGROUND_HEIGHT, TEXTURE_WIDTH, TEXTURE_HEIGHT);
 		if (this.isHovering(SCROLLER_TRACK_X, SCROLLER_TRACK_Y, SCROLLER_TRACK_WIDTH, SCROLLER_HEIGHT, mouseX, mouseY) && this.hasMultipleFilmPhotographs()) {
 			graphics.requestCursor(this.draggingScroller ? CursorTypes.RESIZE_EW : CursorTypes.POINTING_HAND);
 		} else if (this.isHovering(SCROLLER_TRACK_X, SCROLLER_TRACK_Y, SCROLLER_TRACK_WIDTH, SCROLLER_HEIGHT, mouseX, mouseY)) {
@@ -212,9 +214,11 @@ public class FilmScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
 		this.extractTransparentBackground(graphics);
-		this.extractBackground(graphics, mouseX, mouseY, partialTicks);
+		this.extractBackground(graphics);
+		final int mouseX = graphics.mouseX();
+		final int mouseY = graphics.mouseY();
 		final int hoveredOffset = this.getHoveredFilmPhotographOffset(mouseX, mouseY);
 		Photograph hoveredPhotograph = hoveredOffset == Integer.MIN_VALUE ? null : this.getFilmPhotographComponent(this.selectedPhotographIndex + hoveredOffset);
 		final boolean hasPhotographs = this.hasPhotographs();
@@ -261,7 +265,7 @@ public class FilmScreen extends Screen {
 			}
 
 			graphics.blitSprite(
-				RenderPipelines.GUI_TEXTURED,
+				GuiPipeline.TEXTURED,
 				SCROLLER,
 				this.leftPos + this.getScrollerX(),
 				this.topPos + SCROLLER_TRACK_Y,
@@ -270,7 +274,7 @@ public class FilmScreen extends Screen {
 			);
 		} else {
 			graphics.blitSprite(
-				RenderPipelines.GUI_TEXTURED,
+				GuiPipeline.TEXTURED,
 				SCROLLER_DISABLED,
 				this.leftPos + SCROLLER_TRACK_X,
 				this.topPos + SCROLLER_TRACK_Y,
@@ -280,7 +284,7 @@ public class FilmScreen extends Screen {
 		}
 
 		graphics.blitSprite(
-			RenderPipelines.GUI_TEXTURED,
+			GuiPipeline.TEXTURED,
 			hasPhotographs ? TEXT_FIELD : TEXT_FIELD_DISABLED,
 			this.leftPos + NAME_BOX_X,
 			this.topPos + NAME_BOX_Y,
@@ -288,7 +292,7 @@ public class FilmScreen extends Screen {
 			NAME_BOX_HEIGHT
 		);
 		graphics.blitSprite(
-			RenderPipelines.GUI_TEXTURED,
+			GuiPipeline.TEXTURED,
 			hoveringDeleteButton ? DELETE_BUTTON_HOVER : DELETE_BUTTON,
 			this.leftPos + DELETE_BUTTON_X,
 			this.topPos + DELETE_BUTTON_Y,
@@ -298,7 +302,7 @@ public class FilmScreen extends Screen {
 		if (hoveringDeleteButton) graphics.requestCursor(CursorTypes.POINTING_HAND);
 
 		graphics.text(this.font, Component.translatable("screen.freezeframe.film.name"), this.leftPos + NAME_LABEL_X, this.topPos + NAME_LABEL_Y, 0x3f3f3f, false);
-		super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+		super.extractRenderState(graphics);
 
 		if (hoveredPhotograph != null) {
 			PhotographHoverTooltipRenderer.extractRenderState(graphics, this.font, this.width, this.height, mouseX, mouseY, hoveredPhotograph);
@@ -309,14 +313,14 @@ public class FilmScreen extends Screen {
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
 		final double mouseX = event.x();
 		final double mouseY = event.y();
-		final int button = event.button();
+		final boolean leftMouse = event.isLeftMouse();
 
-		if (button == 0 && this.hasPhotographs() && this.isHovering(DELETE_BUTTON_X, DELETE_BUTTON_Y, DELETE_BUTTON_WIDTH, DELETE_BUTTON_HEIGHT, mouseX, mouseY)) {
+		if (leftMouse && this.hasPhotographs() && this.isHovering(DELETE_BUTTON_X, DELETE_BUTTON_Y, DELETE_BUTTON_WIDTH, DELETE_BUTTON_HEIGHT, mouseX, mouseY)) {
 			this.deleteSelectedPhotograph();
 			return true;
 		}
 
-		if (button == 0 && this.hasMultipleFilmPhotographs()) {
+		if (leftMouse && this.hasMultipleFilmPhotographs()) {
 			if (this.isHovering(SCROLLER_TRACK_X, SCROLLER_TRACK_Y, SCROLLER_TRACK_WIDTH, SCROLLER_HEIGHT, mouseX, mouseY)
 				|| this.isHovering(this.getScrollerX(), SCROLLER_TRACK_Y, SCROLLER_WIDTH, SCROLLER_HEIGHT, mouseX, mouseY)) {
 				this.draggingScroller = true;
@@ -325,16 +329,16 @@ public class FilmScreen extends Screen {
 			}
 		}
 
-		if (button == 0 && this.isHovering(FILM_MIDDLE_PHOTOGRAPH_X, FILM_PHOTOGRAPH_Y, FILM_PHOTOGRAPH_SIZE, FILM_PHOTOGRAPH_SIZE, mouseX, mouseY)) {
+		if (leftMouse && this.isHovering(FILM_MIDDLE_PHOTOGRAPH_X, FILM_PHOTOGRAPH_Y, FILM_PHOTOGRAPH_SIZE, FILM_PHOTOGRAPH_SIZE, mouseX, mouseY)) {
 			return true;
 		}
 
-		if (button == 0 && this.rightPhotograph != null && this.isHovering(FILM_RIGHT_PHOTOGRAPH_X, FILM_PHOTOGRAPH_Y, FILM_PHOTOGRAPH_SIZE, FILM_PHOTOGRAPH_SIZE, mouseX, mouseY)) {
+		if (leftMouse && this.rightPhotograph != null && this.isHovering(FILM_RIGHT_PHOTOGRAPH_X, FILM_PHOTOGRAPH_Y, FILM_PHOTOGRAPH_SIZE, FILM_PHOTOGRAPH_SIZE, mouseX, mouseY)) {
 			this.incrementPhotographIndex(1);
 			return true;
 		}
 
-		if (button == 0 && this.leftPhotograph != null && this.isHovering(FILM_LEFT_PHOTOGRAPH_X, FILM_PHOTOGRAPH_Y, FILM_PHOTOGRAPH_SIZE, FILM_PHOTOGRAPH_SIZE, mouseX, mouseY)) {
+		if (leftMouse && this.leftPhotograph != null && this.isHovering(FILM_LEFT_PHOTOGRAPH_X, FILM_PHOTOGRAPH_Y, FILM_PHOTOGRAPH_SIZE, FILM_PHOTOGRAPH_SIZE, mouseX, mouseY)) {
 			this.incrementPhotographIndex(-1);
 			return true;
 		}
@@ -344,7 +348,7 @@ public class FilmScreen extends Screen {
 
 	@Override
 	public boolean mouseReleased(MouseButtonEvent event) {
-		if (this.draggingScroller && event.button() == 0) {
+		if (this.draggingScroller && event.isLeftMouse()) {
 			this.draggingScroller = false;
 			return true;
 		}
@@ -353,7 +357,7 @@ public class FilmScreen extends Screen {
 
 	@Override
 	public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
-		if (this.draggingScroller && event.button() == 0 && this.hasMultipleFilmPhotographs()) {
+		if (this.draggingScroller && event.isLeftMouse() && this.hasMultipleFilmPhotographs()) {
 			this.updatePhotographIndexFromScroller((int) event.x());
 			return true;
 		}
@@ -373,7 +377,7 @@ public class FilmScreen extends Screen {
 			if (currentIndex != updatedIndex) {
 				this.selectedPhotographIndex = updatedIndex;
 				this.onSelectedPhotographChanged();
-				Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(FFSounds.FILM_ROLL.get(), (float) (0.8F + (Math.random() * 0.4F))));
+				Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(FFSounds.FILM_ROLL.asHolder(), (float) (0.8F + (Math.random() * 0.4F)), 0.25F));
 			}
 		}
 
@@ -411,8 +415,8 @@ public class FilmScreen extends Screen {
 			this.selectedPhotographIndex = Math.min(this.selectedPhotographIndex, this.photographs.size() - 1);
 		}
 
-		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1F));
-		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(FFSounds.FILM_TEAR.get(), (float) (0.8F + (Math.random() * 0.25F))));
+		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
+		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(FFSounds.FILM_TEAR.asHolder(), (float) (0.8F + (Math.random() * 0.25F)), 0.25F));
 		this.onSelectedPhotographChanged();
 	}
 
@@ -439,8 +443,8 @@ public class FilmScreen extends Screen {
 		final int updatedIndex = amount == 0 ? this.selectedPhotographIndex : Math.clamp(this.selectedPhotographIndex + amount, 0, this.getMaxPhotographIndex());
 		if (updatedIndex == this.selectedPhotographIndex) return;
 		this.selectedPhotographIndex = updatedIndex;
-		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1F));
-		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(FFSounds.FILM_ROLL.get(), (float) (0.8F + (Math.random() * 0.4F))));
+		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
+		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(FFSounds.FILM_ROLL.asHolder(), (float) (0.8F + (Math.random() * 0.4F)), 0.25F));
 		this.onSelectedPhotographChanged();
 	}
 
@@ -552,7 +556,7 @@ public class FilmScreen extends Screen {
 		if (updatedIndex != this.selectedPhotographIndex) {
 			this.selectedPhotographIndex = updatedIndex;
 			this.onSelectedPhotographChanged(false);
-			Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(FFSounds.FILM_ROLL.get(), (float) (0.8F + (Math.random() * 0.4F))));
+			Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(FFSounds.FILM_ROLL.asHolder(), (float) (0.8F + (Math.random() * 0.4F)), 0.25F));
 		}
 	}
 
@@ -569,7 +573,7 @@ public class FilmScreen extends Screen {
 
 	private void extractFilmPhotographBlocker(GuiGraphicsExtractor graphics, int slotX) {
 		graphics.blitSprite(
-			RenderPipelines.GUI_TEXTURED,
+			GuiPipeline.TEXTURED,
 			FILM_PHOTOGRAPH_BLOCKER,
 			this.leftPos + slotX + FILM_PHOTOGRAPH_BLOCKER_OFFSET,
 			this.topPos + FILM_PHOTOGRAPH_Y + FILM_PHOTOGRAPH_BLOCKER_OFFSET,
@@ -580,7 +584,7 @@ public class FilmScreen extends Screen {
 
 	private void extractFilmPhotographOverlay(GuiGraphicsExtractor graphics, int slotX, Identifier sprite) {
 		graphics.blitSprite(
-			RenderPipelines.GUI_TEXTURED,
+			GuiPipeline.TEXTURED,
 			sprite,
 			this.leftPos + slotX,
 			this.topPos + FILM_PHOTOGRAPH_Y,

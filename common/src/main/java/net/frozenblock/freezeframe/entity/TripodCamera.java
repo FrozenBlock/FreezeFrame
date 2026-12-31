@@ -17,13 +17,16 @@
 
 package net.frozenblock.freezeframe.entity;
 
+import net.frozenblock.freezeframe.FFConstants;
 import net.frozenblock.freezeframe.component.CameraContents;
 import net.frozenblock.freezeframe.item.CameraItem;
 import net.frozenblock.freezeframe.item.photograph.PhotographTracker;
 import net.frozenblock.freezeframe.networking.packet.CameraTakeScreenshotPacket;
 import net.frozenblock.freezeframe.registry.FFDataComponents;
 import net.frozenblock.freezeframe.registry.FFSounds;
-import net.frozenblock.lib.sound.api.predicate.SoundPredicate;
+import net.frozenblock.lib.sound.api.bound.BoundSoundConditions;
+import net.frozenblock.lib.sound.api.bound.BoundSoundSettings;
+import net.frozenblock.lib.sound.api.bound.BoundSounds;
 import net.frozenblock.lib.sound.impl.networking.FrozenLibSoundPackets;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentType;
@@ -33,6 +36,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -65,6 +69,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 public class TripodCamera extends Mob {
+	private static final Identifier PRIME_SOUND = FFConstants.id("camera_prime");
 	private static final EntityDataAccessor<Float> TRACKED_HEIGHT = SynchedEntityData.defineId(TripodCamera.class, EntityDataSerializers.FLOAT);
 	public static final float MAX_HEIGHT = 1.75F;
 	public static final float MIN_HEIGHT = 0.8F;
@@ -239,15 +244,14 @@ public class TripodCamera extends Mob {
 			this.photographAtTick = this.level().getGameTime() + 60L;
 			this.level().broadcastEntityEvent(this, EntityEvent.TENDRILS_SHIVER);
 			if (!this.isSilent()) {
-				FrozenLibSoundPackets.createAndSendMovingRestrictionSound(
-					this.level(),
+				BoundSounds.play(
 					this,
+					PRIME_SOUND,
 					FFSounds.CAMERA_PRIME.asHolder(),
 					this.getSoundSource(),
 					this.getSoundVolume(),
 					1F,
-					SoundPredicate.NOT_SILENT_AND_ALIVE_ID,
-					true
+					BoundSoundSettings.oneShot().keepWhile(BoundSoundConditions.ALIVE)
 				);
 			}
 			return InteractionResult.SUCCESS;
@@ -512,7 +516,7 @@ public class TripodCamera extends Mob {
 	@Override
 	public void readAdditionalSaveData(ValueInput input) {
 		super.readAdditionalSaveData(input);
-		this.setTrackedHeight(input.getFloatOr("CurrentHeight", 1.75F));
+		this.setTrackedHeight(input.getFloatOr("CurrentHeight", this.getMaxHeight()));
 		this.goingUp = input.getBooleanOr("HeightAdjustmentMovesUp", false);
 		this.cameraContents = input.read("CameraContents", CameraContents.CODEC).orElse(CameraContents.EMPTY);
 	}

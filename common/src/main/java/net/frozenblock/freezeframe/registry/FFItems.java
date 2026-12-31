@@ -31,6 +31,7 @@ import net.frozenblock.lib.item.api.component.BundleWeightOverride;
 import net.frozenblock.lib.item.api.component.FrozenLibDataComponents;
 import net.frozenblock.lib.platform.api.registry.DeferredItem;
 import net.frozenblock.lib.platform.api.registry.DeferredRegister;
+import net.minecraft.core.dispenser.DispenseBehaviorIds;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 
@@ -43,7 +44,8 @@ public final class FFItems {
 		CameraItem::new,
 		() -> new Item.Properties()
 			.stacksTo(1)
-			.spawnEgg(FFEntityTypes.CAMERA.get())
+			.spawns(FFEntityTypes.CAMERA.get())
+			.dispensed(DispenseBehaviorIds.SPAWN_EGG)
 			.component(FFDataComponents.CAMERA_CONTENTS.get(), CameraContents.EMPTY)
 			.component(FFDataComponents.SCOPE_ZOOM_CONFIG.get(), ScopeZoomHelper.CAMERA_DEFAULTS)
 	);
@@ -51,7 +53,8 @@ public final class FFItems {
 		CameraItem::new,
 		() -> new Item.Properties()
 			.stacksTo(1)
-			.spawnEgg(FFEntityTypes.DISC_CAMERA.get())
+			.spawns(FFEntityTypes.DISC_CAMERA.get())
+			.dispensed(DispenseBehaviorIds.SPAWN_EGG)
 			.component(FFDataComponents.CAMERA_CONTENTS.get(), CameraContents.EMPTY)
 			.component(FFDataComponents.SCOPE_ZOOM_CONFIG.get(), ScopeZoomHelper.CAMERA_DEFAULTS)
 	);

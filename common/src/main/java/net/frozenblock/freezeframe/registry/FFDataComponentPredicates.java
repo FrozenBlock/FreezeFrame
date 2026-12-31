@@ -40,7 +40,6 @@ public final class FFDataComponentPredicates {
 		() -> new DataComponentPredicate.ConcreteType<>(FilmFilterPredicate.CODEC)
 	);
 
-
 	static {
 		REGISTER.register();
 	}

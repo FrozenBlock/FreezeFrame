@@ -118,7 +118,7 @@ public final class ScopeZoomHelper {
 
 		final float defaultMultiplier = Math.clamp(config.defaultZoom(), legacyMinMultiplier, legacyMaxMultiplier);
 		final float def = Math.clamp(1F / defaultMultiplier, min, max);
-		final float increment = Math.clamp(span / 20F, 0.05F, span);
+		final float increment = Math.max(span / 20F, 0.05F);
 
 		return new ScopeZoomConfig(min, max, increment, def, config.offhandEnabled(), config.zoomInSound(), config.zoomOutSound());
 	}

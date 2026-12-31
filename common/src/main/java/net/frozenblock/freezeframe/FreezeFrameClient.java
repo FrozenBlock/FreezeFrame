@@ -18,7 +18,10 @@
 package net.frozenblock.freezeframe;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import net.frozenblock.freezeframe.client.FFConditionalItemModelPropertyTypes;
+import net.frozenblock.freezeframe.client.FFEntityRenderers;
 import net.frozenblock.freezeframe.client.FFModelLayers;
+import net.frozenblock.freezeframe.client.FFRangeSelectItemModelPropertyTypes;
 import net.frozenblock.freezeframe.client.scope.ScopeAndCameraUseController;
 import net.frozenblock.freezeframe.component.tooltip.CameraTooltip;
 import net.frozenblock.freezeframe.component.tooltip.FilmTooltip;
@@ -38,6 +41,10 @@ public final class FreezeFrameClient {
 
 	public static void init() {
 		FFModelLayers.init();
+		FFEntityRenderers.init();
+		FFConditionalItemModelPropertyTypes.init();
+		FFRangeSelectItemModelPropertyTypes.init();
+		FFMenuScreens.init();
 		ScopeAndCameraUseController.init();
 
 		KeyMappingRegistry.register(RESET_SCOPE_ZOOM);
@@ -47,10 +54,6 @@ public final class FreezeFrameClient {
 			if (component instanceof CameraTooltip tooltip) return new ClientCameraTooltip(tooltip.contents());
 			return null;
 		});
-	}
-
-	public static void setup() {
-		FFMenuScreens.setup();
 	}
 
 	private FreezeFrameClient() {}

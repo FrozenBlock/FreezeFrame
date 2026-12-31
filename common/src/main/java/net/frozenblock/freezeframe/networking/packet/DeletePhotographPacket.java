@@ -23,7 +23,7 @@ import java.util.Map;
 import java.util.Optional;
 import net.frozenblock.freezeframe.FFConstants;
 import net.frozenblock.freezeframe.registry.FFAttachmentTypes;
-import net.frozenblock.lib.networking.api.NetworkingHelper;
+import net.frozenblock.lib.network.api.NetworkingHelper;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;

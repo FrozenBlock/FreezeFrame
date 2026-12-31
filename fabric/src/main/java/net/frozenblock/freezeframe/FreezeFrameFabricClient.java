@@ -27,7 +27,6 @@ public final class FreezeFrameFabricClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		FreezeFrameClient.init();
-		FreezeFrameClient.setup();
 		FFClientNetworking.setup();
 	}
 }

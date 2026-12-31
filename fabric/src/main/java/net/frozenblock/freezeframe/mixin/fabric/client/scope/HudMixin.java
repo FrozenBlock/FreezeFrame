@@ -25,7 +25,6 @@ import net.frozenblock.freezeframe.FFConstants;
 import net.frozenblock.freezeframe.config.FFConfig;
 import net.frozenblock.freezeframe.util.ScopeItemHelper;
 import net.mehvahdjukaar.candlelight.api.ClientOnly;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Hud;
@@ -52,11 +51,11 @@ public class HudMixin {
 		method = "extractRenderState",
 		at = @At(
 			value = "INVOKE",
-			target = "Lnet/minecraft/client/gui/Hud;extractCrosshair(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V"
+			target = "Lnet/minecraft/client/gui/Hud;extractCrosshair(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V"
 		)
 	)
 	public boolean freezeFrame$removeCrosshair(
-		Hud instance, GuiGraphicsExtractor graphics, DeltaTracker deltaTracker,
+		Hud instance, GuiGraphicsExtractor graphics,
 		@Share("freezeFrame$isPlayerScopingInFirstPerson") LocalBooleanRef isPlayerScopingInFirstPerson
 	) {
 		isPlayerScopingInFirstPerson.set(
@@ -72,11 +71,11 @@ public class HudMixin {
 		method = "extractRenderState",
 		at = @At(
 			value = "INVOKE",
-			target = "Lnet/minecraft/client/gui/Hud;extractHotbarAndDecorations(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V"
+			target = "Lnet/minecraft/client/gui/Hud;extractHotbarAndDecorations(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V"
 		)
 	)
 	public boolean freezeFrame$removeHotbar(
-		Hud instance, GuiGraphicsExtractor graphics, DeltaTracker deltaTracker,
+		Hud instance, GuiGraphicsExtractor graphics,
 		@Share("freezeFrame$isPlayerScopingInFirstPerson") LocalBooleanRef isPlayerScopingInFirstPerson
 	) {
 		return !FFConfig.SCOPE_HIDES_HOTBAR.get() || !isPlayerScopingInFirstPerson.get();

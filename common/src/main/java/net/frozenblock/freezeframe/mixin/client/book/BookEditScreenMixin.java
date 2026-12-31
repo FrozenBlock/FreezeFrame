@@ -29,14 +29,14 @@ import net.frozenblock.freezeframe.config.FFConfig;
 import net.frozenblock.freezeframe.networking.packet.OpenBookPagePhotographInventoryPacket;
 import net.frozenblock.freezeframe.registry.FFDataComponents;
 import net.frozenblock.freezeframe.util.BookPagePhotographHelper;
-import net.frozenblock.lib.networking.api.ClientNetworkingHelper;
+import net.frozenblock.lib.network.api.ClientNetworkingHelper;
 import net.mehvahdjukaar.candlelight.api.ClientOnly;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.MultiLineEditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.BookEditScreen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
@@ -156,12 +156,12 @@ public abstract class BookEditScreenMixin extends Screen {
 	}
 
 	@Inject(method = "extractRenderState", at = @At("TAIL"))
-	private void freezeFrame$renderPhotoControls(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks, CallbackInfo info) {
+	private void freezeFrame$renderPhotoControls(GuiGraphicsExtractor graphics, CallbackInfo info) {
 		if (BookPagePhotographUiState.suppressingBookEditorPhotoControls()) return;
 		this.freezeFrame$applyPhotoTextLayout();
 		if (FFConfig.BOOKS_SUPPORT_PHOTOGRAPHS.get()) this.freezeFrame$updateButtonState();
-		this.freezeFrame$renderPagePhoto(graphics, mouseX, mouseY);
-		if (FFConfig.BOOKS_SUPPORT_PHOTOGRAPHS.get()) this.freezeFrame$renderAddPhotoButton(graphics, mouseX, mouseY);
+		this.freezeFrame$renderPagePhoto(graphics, graphics.mouseX(), graphics.mouseY());
+		if (FFConfig.BOOKS_SUPPORT_PHOTOGRAPHS.get()) this.freezeFrame$renderAddPhotoButton(graphics, graphics.mouseX(), graphics.mouseY());
 	}
 
 	@Unique
@@ -214,7 +214,7 @@ public abstract class BookEditScreenMixin extends Screen {
 		final boolean hovered = this.freezeFrame$isWithin(mouseX, mouseY, x, y, FREEZE_FRAME$ADD_BUTTON_SIZE, FREEZE_FRAME$ADD_BUTTON_SIZE);
 		final Identifier sprite = hovered && canOpen ? FREEZE_FRAME$ADD_PHOTOGRAPH_HOVER : FREEZE_FRAME$ADD_PHOTOGRAPH;
 
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, FREEZE_FRAME$ADD_BUTTON_SIZE, FREEZE_FRAME$ADD_BUTTON_SIZE);
+		graphics.blitSprite(GuiPipeline.TEXTURED, sprite, x, y, FREEZE_FRAME$ADD_BUTTON_SIZE, FREEZE_FRAME$ADD_BUTTON_SIZE);
 
 		if (hovered && !canOpen) {
 			graphics.setTooltipForNextFrame(

@@ -20,6 +20,8 @@ package net.frozenblock.freezeframe.item.photograph;
 import com.google.common.collect.ImmutableMap;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
+import it.unimi.dsi.fastutil.objects.Object2LongOpenHashMap;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -27,8 +29,6 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
-import it.unimi.dsi.fastutil.objects.Object2LongOpenHashMap;
 import net.frozenblock.freezeframe.FFConstants;
 import net.frozenblock.freezeframe.component.FilmContents;
 import net.frozenblock.freezeframe.component.Photograph;
@@ -40,8 +40,8 @@ import net.frozenblock.lib.event.api.events.ServerEntityLevelChangeEvents;
 import net.frozenblock.lib.event.api.events.ServerLivingEntityEvents;
 import net.frozenblock.lib.event.api.events.ServerPlayerEvents;
 import net.frozenblock.lib.file.transfer.FileTransferPacket;
-import net.frozenblock.lib.networking.api.NetworkingHelper;
-import net.frozenblock.lib.networking.api.PlayerLookup;
+import net.frozenblock.lib.network.api.NetworkingHelper;
+import net.frozenblock.lib.network.api.PlayerLookup;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -120,6 +120,7 @@ public record PhotographTracker(Map<String, Integer> photographCounts, Map<Strin
 
 	public static void incrementPhotographCountAndDeleteIfEmpty(Level level, String photographName, int step) {
 		if (!(level instanceof ServerLevel serverLevel)) return;
+		if (step < 0 && !FFConfig.PHOTOGRAPH_TRACKER.get()) return;
 
 		final MinecraftServer server = serverLevel.getServer();
 		final PhotographTracker initialTracker = get(server);

@@ -15,37 +15,36 @@
  * along with this program; if not, see <https://github.com/FrozenBlock/Licenses>.
  */
 
-package net.frozenblock.freezeframe.mixin.client.item_properties;
+package net.frozenblock.freezeframe.client;
 
 import com.mojang.serialization.MapCodec;
 import net.frozenblock.freezeframe.FFConstants;
 import net.frozenblock.freezeframe.client.renderer.item.properties.conditional.CanTakePhoto;
 import net.frozenblock.freezeframe.client.renderer.item.properties.conditional.InMainHand;
 import net.frozenblock.freezeframe.client.renderer.item.properties.conditional.IsUsingItemFixed;
+import net.frozenblock.lib.platform.api.registry.DeferredRegister;
+import net.frozenblock.lib.platform.client.ClientRegistryHelper;
 import net.mehvahdjukaar.candlelight.api.ClientOnly;
-import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperties;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperty;
-import net.minecraft.resources.Identifier;
-import net.minecraft.util.ExtraCodecs;
-import org.spongepowered.asm.mixin.Final;
-import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @ClientOnly
-@Mixin(ConditionalItemModelProperties.class)
-public class ConditionalItemModelPropertiesMixin {
+public final class FFConditionalItemModelPropertyTypes {
 
-	@Shadow
-	@Final
-	public static ExtraCodecs.LateBoundIdMapper<Identifier, MapCodec<? extends ConditionalItemModelProperty>> ID_MAPPER;
+	static {
+		final DeferredRegister<MapCodec<? extends ConditionalItemModelProperty>> register = ClientRegistryHelper.createDeferredRegister(
+			ClientRegistries.CONDITIONAL_ITEM_MODEL_PROPERTY_TYPE,
+			FFConstants.MOD_ID
+		);
 
-	@Inject(method = "bootstrap", at = @At("TAIL"))
-	private static void freezeFrame$bootstrap(CallbackInfo info) {
-		ID_MAPPER.put(FFConstants.id("can_take_photo"), CanTakePhoto.MAP_CODEC);
-		ID_MAPPER.put(FFConstants.id("in_main_hand"), InMainHand.MAP_CODEC);
-		ID_MAPPER.put(FFConstants.id("using_item_fixed"), IsUsingItemFixed.MAP_CODEC);
+		register.register("can_take_photo", () -> CanTakePhoto.MAP_CODEC);
+		register.register("in_main_hand", () -> InMainHand.MAP_CODEC);
+		register.register("using_item_fixed", () -> IsUsingItemFixed.MAP_CODEC);
+
+		register.register();
 	}
+
+	public static void init() {}
+
+	private FFConditionalItemModelPropertyTypes() {}
 }

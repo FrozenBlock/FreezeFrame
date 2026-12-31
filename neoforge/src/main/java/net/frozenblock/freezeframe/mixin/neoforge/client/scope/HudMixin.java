@@ -22,7 +22,6 @@ import net.frozenblock.freezeframe.FFConstants;
 import net.frozenblock.freezeframe.config.FFConfig;
 import net.frozenblock.freezeframe.util.ScopeItemHelper;
 import net.mehvahdjukaar.candlelight.api.ClientOnly;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Hud;
@@ -61,8 +60,8 @@ public abstract class HudMixin {
 	}
 
 	@Inject(method = "extractCrosshair", at = @At("HEAD"), cancellable = true)
-	public void freezeFrame$removeCrosshair(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo info) {
-		if (FFConfig.SCOPE_HIDES_HOTBAR.get() && this.freezeFrame$isPlayerScopingInFirstPerson(this.minecraft.player)) info.cancel();
+	public void freezeFrame$removeCrosshair(GuiGraphicsExtractor graphics, CallbackInfo info) {
+		if (FFConfig.SCOPE_HIDES_CROSSHAIR.get() && this.freezeFrame$isPlayerScopingInFirstPerson(this.minecraft.player)) info.cancel();
 	}
 
 	@Inject(

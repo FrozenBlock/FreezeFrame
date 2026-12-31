@@ -25,7 +25,7 @@ import net.minecraft.world.item.Items;
 public class DevelopingTablePaperSlot extends Slot {
 
 	public DevelopingTablePaperSlot(Container container, int slot, int x, int y) {
-		super(container, slot, x, y);
+		super(container, slot, x, y, Section.SECOND_INPUT);
 	}
 
 	@Override

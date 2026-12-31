@@ -22,7 +22,7 @@ import com.mojang.math.Axis;
 import net.frozenblock.freezeframe.FFConstants;
 import net.mehvahdjukaar.candlelight.api.ClientOnly;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -104,7 +104,7 @@ public final class PhotographRenderer {
 			graphics.pose().scale(PHOTO_TO_FRAME_SCALE);
 			graphics.pose().translate(-relativeScale * 5F, -relativeScale * 5F);
 			graphics.blitSprite(
-				RenderPipelines.GUI_TEXTURED,
+				GuiPipeline.TEXTURED,
 				frameSprite,
 				0, 0,
 				renderSize, renderSize
@@ -113,7 +113,7 @@ public final class PhotographRenderer {
 			graphics.pose().popMatrix();
 		}
 		graphics.blit(
-			RenderPipelines.GUI_TEXTURED,
+			GuiPipeline.TEXTURED,
 			PhotographLoader.getAndLoadPhotograph(id),
 			renderX, renderY,
 			0F,
@@ -127,7 +127,7 @@ public final class PhotographRenderer {
 		final int holderX = xOffset + BOOK_PHOTOGRAPH_HOLDER_X_OFFSET;
 		final int holderY = yOffset + BOOK_PHOTOGRAPH_HOLDER_Y_OFFSET;
 		graphics.blitSprite(
-			RenderPipelines.GUI_TEXTURED,
+			GuiPipeline.TEXTURED,
 			BOOK_PHOTOGRAPH_HOLDER_BACK,
 			holderX,
 			holderY,
@@ -136,7 +136,7 @@ public final class PhotographRenderer {
 		);
 		blit(0, 0, xOffset, yOffset, graphics, id, BOOK_PHOTO_SIZE, PhotographRenderer.FrameType.FRAME);
 		graphics.blitSprite(
-			RenderPipelines.GUI_TEXTURED,
+			GuiPipeline.TEXTURED,
 			BOOK_PHOTOGRAPH_HOLDER_FRONT,
 			holderX,
 			holderY,

@@ -158,6 +158,7 @@ public final class FFScreenshotUtil {
 			ScopePostEffectController.clearAppliedFilterPostEffect(minecraft);
 			gameRenderer.setRenderBlockOutline(true);
 			camera.disablePanoramicMode();
+			renderTarget.destroyBuffers();
 		}
 	}
 

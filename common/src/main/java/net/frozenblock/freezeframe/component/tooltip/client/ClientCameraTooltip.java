@@ -26,8 +26,8 @@ import net.frozenblock.freezeframe.registry.FFDataComponents;
 import net.mehvahdjukaar.candlelight.api.ClientOnly;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -137,11 +137,11 @@ public final class ClientCameraTooltip implements ClientTooltipComponent {
 	private static void extractProgressbar(int x, int y, Font font, GuiGraphicsExtractor graphics, Fraction weight, Component emptyText, int photographCount, int maxPhotographs) {
 		final int progressBarFill = getProgressBarFill(weight);
 		if (weight.compareTo(Fraction.ONE) >= 0) {
-			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, PROGRESSBAR_FULL_SPRITE, x + PROGRESSBAR_BORDER, y, progressBarFill, PROGRESSBAR_HEIGHT);
+			graphics.blitSprite(GuiPipeline.TEXTURED, PROGRESSBAR_FULL_SPRITE, x + PROGRESSBAR_BORDER, y, progressBarFill, PROGRESSBAR_HEIGHT);
 		} else if (progressBarFill > 0) {
 			graphics.fill(x + PROGRESSBAR_BORDER, y, x + PROGRESSBAR_BORDER + progressBarFill, y + PROGRESSBAR_HEIGHT, PROGRESSBAR_FILL_COLOR);
 		}
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, PROGRESSBAR_BORDER_SPRITE, x, y, PROGRESSBAR_WIDTH, PROGRESSBAR_HEIGHT);
+		graphics.blitSprite(GuiPipeline.TEXTURED, PROGRESSBAR_BORDER_SPRITE, x, y, PROGRESSBAR_WIDTH, PROGRESSBAR_HEIGHT);
 		final Component progressBarFillText = getProgressBarFillText(weight, emptyText, photographCount, maxPhotographs);
 		if (progressBarFillText != null) graphics.centeredText(font, progressBarFillText, x + 48, y + 3, -1);
 	}

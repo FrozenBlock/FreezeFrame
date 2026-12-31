@@ -21,7 +21,7 @@ import java.util.OptionalInt;
 import net.frozenblock.freezeframe.FFConstants;
 import net.frozenblock.freezeframe.component.filter.FilmFilter;
 import net.frozenblock.freezeframe.entity.TripodCamera;
-import net.frozenblock.lib.networking.api.NetworkingHelper;
+import net.frozenblock.lib.network.api.NetworkingHelper;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -57,7 +57,7 @@ public record CameraTakeScreenshotPacket(
 	public static void sendToAsHandheld(ServerPlayer player, boolean wasScoping, String fileName, float zoom, FilmFilter filter) {
 		NetworkingHelper.sendToPlayer(
 			player,
-			new CameraTakeScreenshotPacket(OptionalInt.empty(), wasScoping, true, zoom, fileName, filter)
+			new CameraTakeScreenshotPacket(OptionalInt.empty(), true, wasScoping, zoom, fileName, filter)
 		);
 	}
 

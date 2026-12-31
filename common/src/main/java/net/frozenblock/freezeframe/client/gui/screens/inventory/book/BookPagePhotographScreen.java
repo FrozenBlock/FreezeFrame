@@ -21,23 +21,23 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import net.frozenblock.freezeframe.FFConstants;
-import net.frozenblock.freezeframe.client.photograph.PhotographRenderer;
-import net.frozenblock.freezeframe.component.Photograph;
+import net.frozenblock.freezeframe.client.gui.components.inventory.BookPagePhotographSlotWidget;
 import net.frozenblock.freezeframe.menu.BookPagePhotographMenu;
-import net.frozenblock.freezeframe.registry.FFDataComponents;
+import net.frozenblock.freezeframe.menu.BookPagePhotographSlot;
 import net.frozenblock.freezeframe.registry.FFItems;
 import net.frozenblock.freezeframe.util.BookPagePhotographHelper;
 import net.mehvahdjukaar.candlelight.api.ClientOnly;
 import net.minecraft.client.gui.ActiveTextCollector;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.BookEditScreen;
 import net.minecraft.client.gui.screens.inventory.BookViewScreen;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
@@ -55,20 +55,11 @@ import org.jetbrains.annotations.Nullable;
 @ClientOnly
 public class BookPagePhotographScreen extends AbstractContainerScreen<BookPagePhotographMenu> {
 	private static final Identifier INVENTORY_TEXTURE = FFConstants.id("textures/gui/container/book.png");
-	private static final Identifier PHOTOGRAPH_HOLDER_BACK_SPRITE = FFConstants.id("container/book/photograph_holder_back");
-	private static final Identifier PHOTOGRAPH_HOLDER_BACK_EMPTY_SPRITE = FFConstants.id("container/book/photograph_holder_back_empty");
-	private static final Identifier PHOTOGRAPH_HOLDER_FRONT_SPRITE = FFConstants.id("container/book/photograph_holder_front");
-	private static final Identifier PHOTOGRAPH_HIGHLIGHT_BACK_SPRITE = FFConstants.id("container/book/photograph_highlight_back");
-	private static final Identifier PHOTOGRAPH_HIGHLIGHT_FRONT_SPRITE = FFConstants.id("container/book/photograph_highlight_front");
 	private static final int BOOK_BOTTOM_Y = 73;
 	private static final int IMAGE_WIDTH = 172;
 	private static final int IMAGE_HEIGHT = 140;
-	private static final int PHOTOGRAPH_PREVIEW_SIZE = 84;
 	private static final int PHOTOGRAPH_PREVIEW_X_OFFSET = 41;
 	private static final int PHOTOGRAPH_PREVIEW_Y_OFFSET = 2 + 33;
-	private static final int PHOTOGRAPH_HOLDER_SIZE = 98;
-	private static final int PHOTOGRAPH_HOLDER_X_OFFSET = -7;
-	private static final int PHOTOGRAPH_HOLDER_Y_OFFSET = -7;
 	private static final int INVENTORY_BG_X_OFFSET = -1;
 	private static final int INVENTORY_BG_Y = BOOK_BOTTOM_Y + 7;
 	private static final int INVENTORY_BOTTOM_Y = INVENTORY_BG_Y + 86;
@@ -98,13 +89,26 @@ public class BookPagePhotographScreen extends AbstractContainerScreen<BookPagePh
 	}
 
 	@Override
+	protected void updateSlotWidgets() {
+		final List<SlotWidget> widgets = new ArrayList<>();
+		for (Slot slot : this.menu.slots) {
+			if (slot instanceof BookPagePhotographSlot) {
+				widgets.add(new BookPagePhotographSlotWidget(slot, this.minecraft, this.leftPos + PHOTOGRAPH_PREVIEW_X_OFFSET, PHOTOGRAPH_PREVIEW_Y_OFFSET));
+			} else {
+				widgets.add(new SlotWidget(slot, this.minecraft, this.imageWidth, this.leftPos, this.topPos, SlotWidget.defaultTooltip(this.minecraft)));
+			}
+		}
+		this.setSlotWidgets(widgets);
+	}
+
+	@Override
 	public boolean isPauseScreen() {
 		return true;
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-		super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
 		this.visitText(graphics.textRenderer(GuiGraphicsExtractor.HoveredTextEffects.NONE));
 	}
 
@@ -122,15 +126,15 @@ public class BookPagePhotographScreen extends AbstractContainerScreen<BookPagePh
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+	public void extractBackground(GuiGraphicsExtractor graphics) {
 		if (this.bookPreviewScreen != null) {
 			BookPagePhotographUiState.setSuppressBookEditorPhotoControls(true);
-			this.bookPreviewScreen.extractBackground(graphics, mouseX, mouseY, partialTicks);
-			this.bookPreviewScreen.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+			this.bookPreviewScreen.extractBackground(graphics);
+			this.bookPreviewScreen.extractRenderState(graphics);
 		}
 
 		graphics.blit(
-			RenderPipelines.GUI_TEXTURED,
+			GuiPipeline.TEXTURED,
 			INVENTORY_TEXTURE,
 			this.leftPos + INVENTORY_BG_X_OFFSET,
 			this.topPos + INVENTORY_BG_Y,
@@ -144,26 +148,7 @@ public class BookPagePhotographScreen extends AbstractContainerScreen<BookPagePh
 	}
 
 	@Override
-	public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-		super.extractContents(graphics, mouseX, mouseY, partialTicks);
-		this.renderSlotPhotograph(graphics, mouseX, mouseY);
-	}
-
-	@Override
-	protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {}
-
-	@Override
-	public boolean isHovering(Slot slot, double mouseX, double mouseY) {
-		if (slot != this.menu.getSlot(BookPagePhotographMenu.PHOTO_SLOT)) return super.isHovering(slot, mouseX, mouseY);
-		return this.isHovering(
-			PHOTOGRAPH_PREVIEW_X_OFFSET,
-			-this.topPos + PHOTOGRAPH_PREVIEW_Y_OFFSET,
-			PHOTOGRAPH_PREVIEW_SIZE,
-			PHOTOGRAPH_PREVIEW_SIZE,
-			mouseX,
-			mouseY
-		);
-	}
+	protected void extractLabels(GuiGraphicsExtractor graphics) {}
 
 	@Override
 	public void onClose() {
@@ -264,35 +249,5 @@ public class BookPagePhotographScreen extends AbstractContainerScreen<BookPagePh
 		final WritableBookContent updated = content.withReplacedPages(pages);
 		book.set(DataComponents.WRITABLE_BOOK_CONTENT, updated);
 		return updated;
-	}
-
-	private void renderSlotPhotograph(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-		final int x = this.leftPos + PHOTOGRAPH_PREVIEW_X_OFFSET;
-		final int y = PHOTOGRAPH_PREVIEW_Y_OFFSET;
-		final int photoX = x + PHOTOGRAPH_HOLDER_X_OFFSET;
-		final int photoY = y + PHOTOGRAPH_HOLDER_Y_OFFSET;
-
-		boolean hasPhotograph = false;
-		final Slot slot = this.menu.getSlot(BookPagePhotographMenu.PHOTO_SLOT);
-		final ItemStack itemStack = slot.getItem();
-		renderPhotograph: {
-			if (!itemStack.is(FFItems.PHOTOGRAPH.get())) break renderPhotograph;
-
-			final Photograph photograph = itemStack.get(FFDataComponents.PHOTOGRAPH.get());
-			if (photograph == null) break renderPhotograph;
-
-			hasPhotograph = true;
-			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, PHOTOGRAPH_HOLDER_BACK_SPRITE, photoX, photoY, PHOTOGRAPH_HOLDER_SIZE, PHOTOGRAPH_HOLDER_SIZE);
-			PhotographRenderer.blit(0, 0, x, y, graphics, photograph.id(), PHOTOGRAPH_PREVIEW_SIZE, PhotographRenderer.FrameType.FRAME);
-		}
-
-		if (!hasPhotograph) graphics.blitSprite(RenderPipelines.GUI_TEXTURED, PHOTOGRAPH_HOLDER_BACK_EMPTY_SPRITE, photoX, photoY, PHOTOGRAPH_HOLDER_SIZE, PHOTOGRAPH_HOLDER_SIZE);
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, PHOTOGRAPH_HOLDER_FRONT_SPRITE, photoX, photoY, PHOTOGRAPH_HOLDER_SIZE, PHOTOGRAPH_HOLDER_SIZE);
-
-		if (this.isHovering(slot, mouseX, mouseY)) {
-			if (!hasPhotograph) graphics.blitSprite(RenderPipelines.GUI_TEXTURED, PHOTOGRAPH_HIGHLIGHT_BACK_SPRITE, x, y, PHOTOGRAPH_PREVIEW_SIZE, PHOTOGRAPH_PREVIEW_SIZE);
-			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, PHOTOGRAPH_HIGHLIGHT_FRONT_SPRITE, x, y, PHOTOGRAPH_PREVIEW_SIZE, PHOTOGRAPH_PREVIEW_SIZE);
-			if (!itemStack.isEmpty()) graphics.setTooltipForNextFrame(this.font, itemStack, mouseX, mouseY);
-		}
 	}
 }

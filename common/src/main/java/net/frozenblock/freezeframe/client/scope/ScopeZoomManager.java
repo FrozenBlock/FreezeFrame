@@ -20,7 +20,7 @@ package net.frozenblock.freezeframe.client.scope;
 import java.util.Optional;
 import net.frozenblock.freezeframe.networking.packet.ChangeScopeZoomPacket;
 import net.frozenblock.freezeframe.util.ScopeZoomHelper;
-import net.frozenblock.lib.networking.api.ClientNetworkingHelper;
+import net.frozenblock.lib.network.api.ClientNetworkingHelper;
 import net.mehvahdjukaar.candlelight.api.ClientOnly;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -79,7 +79,7 @@ public final class ScopeZoomManager {
 	}
 
 	public static void setActiveZoomStep(float value) {
-		activeZoomStep = Math.clamp(value, 0.001F, activeMaxZoom - activeMinZoom);
+		activeZoomStep = Math.clamp(value, 0.001F, Math.max(0.001F, activeMaxZoom - activeMinZoom));
 	}
 
 	public static void setZoom(float value) {
@@ -125,8 +125,9 @@ public final class ScopeZoomManager {
 			zoomSound.ifPresent(soundEventHolder -> {
 				for (int i = 0; i < increments; i++) {
 					final SoundInstance sound = SimpleSoundInstance.forUI(
-						soundEventHolder.value(),
-						0.9F + (increments <= 1 ? zoomProgress : (initialZoom + (increase ? activeZoomStep : -activeZoomStep) * (i + 1)) / activeMaxZoom)
+						soundEventHolder,
+						0.9F + (increments <= 1 ? zoomProgress : (initialZoom + (increase ? activeZoomStep : -activeZoomStep) * (i + 1)) / activeMaxZoom),
+						0.25F
 					);
 					if (i == 0) {
 						minecraft.getSoundManager().play(sound);

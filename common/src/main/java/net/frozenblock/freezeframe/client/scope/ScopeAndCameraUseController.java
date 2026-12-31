@@ -28,7 +28,7 @@ import net.frozenblock.freezeframe.registry.FFDataComponents;
 import net.frozenblock.freezeframe.util.ScopeItemHelper;
 import net.frozenblock.freezeframe.util.ScopeZoomHelper;
 import net.frozenblock.lib.event.api.events.client.ClientTickEvents;
-import net.frozenblock.lib.networking.api.ClientNetworkingHelper;
+import net.frozenblock.lib.network.api.ClientNetworkingHelper;
 import net.mehvahdjukaar.candlelight.api.ClientOnly;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;

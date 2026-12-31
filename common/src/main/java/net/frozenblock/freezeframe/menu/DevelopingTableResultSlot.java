@@ -35,7 +35,7 @@ public class DevelopingTableResultSlot extends Slot {
 	private int removeCount;
 
 	public DevelopingTableResultSlot(DevelopingTableMenu menu, Player player, Container container, int slot, int x, int y) {
-		super(container, slot, x, y);
+		super(container, slot, x, y, Section.RESULT);
 		this.menu = menu;
 		this.player = player;
 	}
